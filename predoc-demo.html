@@ -51,7 +51,7 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
 </head>
 <body>
 <header>
-  <div><h1>PreDOC</h1><p>Voice pre-consultation and triage (demo)</p></div>
+  <div><h1>PreDOC</h1><p>Voice pre-consultation and triage (demo v3)</p></div>
   <nav><button id="tP" class="on">Patient kiosk</button><button id="tD">Doctor dashboard</button></nav>
 </header>
 <main>
@@ -65,6 +65,7 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
   <div id="inputArea">
     <button class="mic" id="mic"></button>
     <div id="micmsg" class="meta" style="color:var(--em);margin-top:8px"></div>
+    <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="auto" checked> Hands-free: listen automatically after each question</label>
     <div class="row"><input id="txt" placeholder="Type your answer" aria-label="Type your answer"><button class="btn main" id="send">OK</button></div>
   </div>
   <div id="heard" class="heard hide"></div>
@@ -132,15 +133,32 @@ const K={
  headache:["headache","सिर दर्द","ತಲೆ ನೋವು","ತಲೆನೋವು"],
  cold:["cold","जुकाम","ನೆಗಡಿ"],
  diabetes:["diabet","sugar","शुगर","मधुमेह","ಸಕ್ಕರೆ","ಮಧುಮೇಹ"],
- hypertension:["bp","blood pressure","बीपी","ಬಿಪಿ"]
+ hypertension:["bp","blood pressure","बीपी","ಬಿಪಿ"],
+ pregnancy:["pregnan","गर्भ","ಗರ್ಭ"],
+ abdominal_pain:["stomach","abdomen","belly","पेट","ಹೊಟ್ಟೆ"],
+ burns:["burn","जला","जल गया","ಸುಟ್ಟ"],
+ poisoning:["snake","poison","सांप","साँप","जहर","विष","ಹಾವು","ವಿಷ"],
+ head_injury:["head injury","hit my head","सिर में चोट","ತಲೆಗೆ ಪೆಟ್ಟು","ತಲೆಗೆ ಏಟು"],
+ diarrhea:["diarr","loose motion","दस्त","ಭೇದಿ"]
 };
 const LABEL={chest_pain:"chest pain",left_arm:"radiating to left arm",sweating:"sweating",breathlessness:"breathlessness",fever:"fever",
  heavy_bleeding:"heavy bleeding",unconscious:"unconscious/fainting",slurred_speech:"slurred speech",seizure:"seizure",vomiting:"vomiting",
- cough:"cough",headache:"headache",cold:"cold",diabetes:"diabetic",hypertension:"hypertension"};
+ cough:"cough",headache:"headache",cold:"cold",diabetes:"diabetic",hypertension:"hypertension",
+ pregnancy:"pregnant",abdominal_pain:"abdominal pain",burns:"burns",poisoning:"snakebite/poisoning",head_injury:"head injury",diarrhea:"diarrhoea"};
 const NONE=/^\s*(no|none|nothing|nope|नहीं|नही|कोई नहीं|ಇಲ್ಲ|ಯಾವುದೂ ಇಲ್ಲ)\s*$/i;
 
+/* Free negation handling: "no fever", "बुखार नहीं", "ಜ್ವರ ಇಲ್ಲ". Conservative: only a negator right next to the symptom counts. */
+const NEG_BEFORE=/\b(no|not|without|never|dont have|don't have)\s+(\w+\s+)?$/i;
+const NEG_AFTER=/^\s*(\S+\s+)?(नहीं|नही|ಇಲ್ಲ|ಇಲ್ಲದೆ)(\s|$|[.,।])/;
 function scan(text){const t=text.toLowerCase(),out=[];
- for(const k in K) if(K[k].some(w=>t.includes(w))) out.push(k);return out;}
+ for(const k in K){
+  const hit=K[k].some(w=>{let i=t.indexOf(w);
+   while(i>=0){const before=t.slice(Math.max(0,i-25),i),after=t.slice(i+w.length,i+w.length+30);
+    if(!(NEG_BEFORE.test(before)||NEG_AFTER.test(after)))return true;
+    i=t.indexOf(w,i+1);}
+   return false;});
+  if(hit)out.push(k);}
+ return out;}
 
 function parseDuration(t){const s=t.toLowerCase();
  const m=s.match(/(\d+)\s*(hour|hr|घंटे|घण्टे|ಗಂಟೆ|day|दिन|ದಿನ|week|हफ्त|सप्ताह|ವಾರ|month|महीन|ತಿಂಗಳ)/);
@@ -160,17 +178,28 @@ function parseSeverity(t){const s=t.toLowerCase(),n=s.match(/\d+/);
 
 /* ---------- Triage rules: code decides, not the LLM ---------- */
 function triage(d){
- const k=new Set(d.keys),age=d.age||0;
- if(k.has("chest_pain")&&(k.has("left_arm")||k.has("sweating")||k.has("breathlessness")||k.has("diabetes")))
-   return ["EMERGENCY","Possible cardiac event"];
+ const k=new Set(d.keys),age=d.age||0,has=(...a)=>a.some(x=>k.has(x));
+ const m=(d.duration||"").match(/(\d+)\s*(days|weeks|months)/),days=m?(+m[1])*(m[2]==="days"?1:m[2]==="weeks"?7:30):0;
+ const risky=(age&&age<5)||age>65;
+ if(k.has("chest_pain")&&has("left_arm","sweating","breathlessness","diabetes"))return["EMERGENCY","Possible cardiac event"];
  for(const f of ["breathlessness","unconscious","heavy_bleeding","slurred_speech","seizure"])
-   if(k.has(f)) return ["EMERGENCY","Critical symptom: "+LABEL[f]];
- if(k.has("chest_pain")) return ["URGENT","Chest pain"];
- if(k.has("fever")&&(age&&age<5||age>65)) return ["URGENT","Fever in high-risk age group"];
- if(d.severity==="severe") return ["URGENT","Severe symptoms reported"];
- if(k.has("vomiting")&&k.has("diabetes")) return ["URGENT","Vomiting in a diabetic patient"];
- if(!d.complaint) return ["URGENT","Incomplete data, escalated for safety"];
- return ["ROUTINE","No red flags found"];}
+   if(k.has(f))return["EMERGENCY","Critical symptom: "+LABEL[f]];
+ if(k.has("poisoning"))return["EMERGENCY","Snakebite or poisoning"];
+ if(k.has("head_injury")&&k.has("vomiting"))return["EMERGENCY","Head injury with vomiting"];
+ if(k.has("pregnancy")&&has("abdominal_pain","headache"))return["EMERGENCY","Pregnancy with warning symptoms"];
+ if(k.has("chest_pain"))return["URGENT","Chest pain"];
+ if(k.has("head_injury"))return["URGENT","Head injury"];
+ if(k.has("pregnancy")&&has("fever","vomiting"))return["URGENT","Pregnancy with symptoms"];
+ if(k.has("burns"))return["URGENT","Burns"];
+ if(k.has("abdominal_pain")&&(k.has("vomiting")||d.severity==="severe"))return["URGENT","Severe abdominal pain or with vomiting"];
+ if(has("fever","diarrhea")&&risky)return["URGENT","Fever or diarrhoea in high-risk age group"];
+ if(k.has("fever")&&days>=3)return["URGENT","Fever for 3 or more days"];
+ if(k.has("hypertension")&&k.has("headache"))return["URGENT","Headache with high blood pressure"];
+ if(k.has("vomiting")&&k.has("diabetes"))return["URGENT","Vomiting in a diabetic patient"];
+ if(d.severity==="severe")return["URGENT","Severe symptoms reported"];
+ if(age>=80)return["URGENT","Very old patient"];
+ if(!d.complaint)return["URGENT","Incomplete data, escalated for safety"];
+ return["ROUTINE","No red flags found"];}
 
 /* ---------- Storage (queue shared between tabs) ---------- */
 const QK="predoc_queue";
@@ -197,20 +226,24 @@ function voices(){const pre=L[lang].sr.split("-")[0];
 function fillVoices(){try{const s=$("voiceSel"),vs=voices();s.innerHTML="";
  vs.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";s.appendChild(o)});
  $("voiceMsg").textContent=(vs.length||srv)?"":"No "+L[lang].name+" voice is installed on this device, so the question is shown as text only. Install a voice (Windows: Settings > Time & language > Speech > Add voices), or use Microsoft Edge, which includes natural Indian voices.";}catch(e){}}
-let srv=true,aud=null;
-function say(text){
- if(!srv)return browserSay(text);
+let srv=true,aud=null,speakGen=0,fails=0;
+function say(text,cb){
+ const g=++speakGen,done=()=>{if(cb&&g===speakGen)cb()};
+ if(!srv)return browserSay(text,done);
  try{if(aud)aud.pause();try{speechSynthesis.cancel()}catch(e){}
   aud=new Audio("/tts?lang="+lang+"&text="+encodeURIComponent(text));
-  aud.onerror=()=>{srv=false;fillVoices();browserSay(text)};
-  aud.play().catch(()=>{});}
- catch(e){srv=false;browserSay(text)}}
-function browserSay(text){try{speechSynthesis.cancel();const vs=voices();
- if(!vs.length&&lang!=="en")return;
+  aud.oncanplay=()=>{fails=0};
+  aud.onended=done;
+  aud.onerror=()=>{if(++fails>=3){srv=false;fillVoices()}browserSay(text,done)};
+  aud.play().catch(()=>done());}
+ catch(e){browserSay(text,done)}}
+function browserSay(text,done){try{speechSynthesis.cancel();const vs=voices();
+ if(!vs.length&&lang!=="en"){done&&done();return}
  const u=new SpeechSynthesisUtterance(text);u.lang=L[lang].sr;u.rate=.85;u.pitch=1;
  const v=vs.find(x=>x.name===$("voiceSel").value)||vs[0];
  if(v){u.voice=v;u.lang=v.lang}
- speechSynthesis.speak(u)}catch(e){}}
+ u.onend=()=>done&&done();u.onerror=()=>done&&done();
+ speechSynthesis.speak(u)}catch(e){done&&done()}}
 try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
 
 function render(){
@@ -220,40 +253,64 @@ function render(){
  if(S.step===-1){$("q").textContent=p.consent;$("inputArea").classList.add("hide");
    $("consent").classList.remove("hide");
    $("consent").innerHTML=`<button class="btn main" id="cy">${p.yes}</button><button class="btn no" id="cn">${p.no}</button>`;
-   $("cy").onclick=()=>{S.step=0;render();say(p.q[SLOTS[0]])};$("cn").onclick=newSession;return;}
+   $("cy").onclick=()=>{S.step=0;render();ask()};$("cn").onclick=newSession;return;}
  if(S.step>=SLOTS.length){$("q").textContent=p.done;$("inputArea").classList.add("hide");$("heard").classList.remove("hide");
    $("heard").innerHTML=`<button class="btn main" id="nx">${p.next}</button>`;$("nx").onclick=newSession;return;}
  $("q").textContent=p.q[SLOTS[S.step]];
  if(pending){$("inputArea").classList.add("hide");
   $("heard").innerHTML=`<div>${p.heard} <b></b></div><div>${p.ok}</div><div class="row"><button class="btn main" id="hy">${p.yes}</button><button class="btn no" id="hn">${p.no}</button></div>`;
   $("heard").querySelector("b").textContent=pending;
-  $("hy").onclick=()=>commit(pending);$("hn").onclick=()=>{pending=null;render();say(p.q[SLOTS[S.step]])};}
+  $("hy").onclick=()=>commit(pending);$("hn").onclick=()=>{stopListen();pending=null;render();ask()};}
 }
 
+let finalText="",interimText="",silenceT=null,auto=true,retries=0,mode="answer";
+const YES=/\b(yes|yeah|yep|correct|right|ok|okay|sure)\b|हाँ|हां|सही|ठीक|ಹೌದು|ಸರಿ|ಓಕೆ|ಆಯ್ತು/i;
+const NO=/\b(no|nope|wrong|incorrect)\b|नहीं|नही|गलत|ಇಲ್ಲ|ತಪ್ಪು|ಬೇಡ|ಅಲ್ಲ/i;
+function stopListen(){clearTimeout(silenceT);const r=rec;rec=null;try{r&&r.stop()}catch(e){}
+ $("mic").classList.remove("rec");$("mic").textContent="🎤  "+L[lang].speak}
+function ask(){retries=0;mode="answer";
+ say(L[lang].q[SLOTS[S.step]],()=>{if(auto&&!demoOn)listen()})}
+function confirmVoice(){mode="confirm";const p=L[lang];
+ say(p.heard+" "+pending+". "+p.ok,()=>{if(auto)listen()})}
+function finishListen(){const t=(finalText+interimText).trim();finalText="";interimText="";stopListen();
+ if(!t){if(auto&&retries++<2)setTimeout(listen,300);return}
+ if(mode==="confirm"){const y=YES.test(t),n=NO.test(t);
+  if(y&&!n){retries=0;commit(pending);return}
+  if(n&&!y){retries=0;pending=null;render();ask();return}
+  if(auto&&retries++<2)confirmVoice();return}
+ retries=0;pending=t;$("micmsg").textContent="";render();if(auto)confirmVoice()}
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){alert("Speech recognition needs Chrome or Edge. Please type your answer.");return}
- if(rec){rec.stop();return}
- rec=new SR();rec.lang=L[lang].sr;rec.interimResults=false;
- $("mic").classList.add("rec");
- rec.onresult=e=>{pending=e.results[0][0].transcript;render()};
- rec.onerror=e=>{const m={"not-allowed":"Microphone blocked. Click the lock icon in the address bar, allow Microphone, and reload. If you opened this file by double-click, run it from localhost instead (see steps below).",
-  "service-not-allowed":"Microphone blocked. Run this page from localhost instead of opening the file directly.",
+ if(rec){finishListen();return}
+ try{if(typeof aud!=="undefined"&&aud)aud.pause();speechSynthesis.cancel()}catch(e){}
+ rec=new SR();rec.lang=L[lang].sr;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ finalText="";interimText="";
+ $("mic").classList.add("rec");$("mic").textContent="⏹   ● ● ●";
+ rec.onresult=e=>{interimText="";
+  for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
+   if(r.isFinal)finalText+=r[0].transcript+" ";else interimText+=r[0].transcript}
+  $("micmsg").style.color="var(--mute)";$("micmsg").textContent="🎤 "+(finalText+interimText);
+  clearTimeout(silenceT);silenceT=setTimeout(finishListen,2200)};
+ rec.onerror=e=>{const m={"not-allowed":"Microphone blocked. Allow the microphone in the address bar and reload.",
+  "service-not-allowed":"Microphone blocked. Run this page from localhost.",
   "no-speech":"No speech heard. Tap and speak right away.","audio-capture":"No microphone found.",
   "network":"Chrome speech needs an internet connection.","language-not-supported":"This language is not supported by this browser."};
-  $("micmsg").textContent=m[e.error]||("Speech error: "+e.error);};
- rec.onend=()=>{rec=null;$("mic").classList.remove("rec")};
+  if(e.error==="aborted")return;
+  $("micmsg").style.color="var(--em)";$("micmsg").textContent=m[e.error]||("Speech error: "+e.error);};
+ rec.onend=()=>{if(rec)finishListen()};
  $("micmsg").textContent="";
- try{rec.start()}catch(err){rec=null;$("mic").classList.remove("rec");$("micmsg").textContent="Could not start: "+err.message}}
+ try{rec.start()}catch(err){rec=null;$("mic").classList.remove("rec");$("mic").textContent="🎤  "+L[lang].speak;$("micmsg").textContent="Could not start: "+err.message}}
 
-function commit(text){
+function dg(t){return t.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/[೦-೯]/g,c=>c.charCodeAt(0)-0xCE6)}
+function commit(text){stopListen();
  const slot=SLOTS[S.step],d=S.data;d.transcript.push({q:L[lang].q[slot],a:text,lang});
  const found=scan(text);found.forEach(k=>{if(!d.keys.includes(k))d.keys.push(k)});
  const none=NONE.test(text);
- if(slot==="age"){const m=text.match(/\d+/);d.age=m?+m[0]:null}
+ if(slot==="age"){const m=dg(text).match(/\d+/);d.age=m?+m[0]:null}
  if(slot==="complaint")d.complaint=text;
- if(slot==="duration")d.duration=parseDuration(text);
- if(slot==="severity")d.severity=parseSeverity(text);
+ if(slot==="duration")d.duration=parseDuration(dg(text));
+ if(slot==="severity")d.severity=parseSeverity(dg(text));
  if(slot==="associated")d.associated=none?"none":text;
  if(slot==="conditions")d.conditions=none?"none":text;
  if(slot==="allergies")d.allergies=none?"none":text;
@@ -264,10 +321,11 @@ function commit(text){
  if(lv==="EMERGENCY"){$("alert").textContent=L[lang].alert;$("alert").classList.remove("hide")}
  if(lv==="EMERGENCY"||done) upsert({id:S.id,t:S.t,partial:!done,...d});
  render();
- if(!done)say(L[lang].q[SLOTS[S.step]]);else say(L[lang].done);
+ if(!done)ask();else say(L[lang].done);
 }
 
-$("mic").onclick=listen;
+$("mic").onclick=()=>{if(rec){retries=9;finishListen();return}mode="answer";retries=0;listen()};
+$("auto").onchange=e=>{auto=e.target.checked;if(!auto)stopListen()};
 $("vtest").onclick=()=>say(L[lang].q.complaint);
 $("send").onclick=()=>{const v=$("txt").value.trim();if(!v||S.step<0)return;$("txt").value="";pending=v;render()};
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click()});
