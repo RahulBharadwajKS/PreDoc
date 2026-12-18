@@ -3,85 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreDOC demo</title>
+<title>PreDOC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6f3;--ink:#17262b;--mute:#5c6b6f;--line:#d5dcd8;--card:#fff;--em:#c0352b;--ur:#c98200;--ro:#2c7a56;--brand:#12606b}
+:root{--bg:#f6f8f7;--surface:#fff;--ink:#0f1f1e;--mute:#5b6b69;--line:#e2e8e6;--brand:#0f5c54;--brand-d:#0b4640;--brand-t:#e7f1ef;
+--em:#b42318;--em-t:#fef3f2;--em-l:#fecdca;--ur:#b54708;--ur-t:#fffaeb;--ur-l:#fedf89;--ro:#067647;--ro-t:#ecfdf3;--ro-l:#abefc6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI","Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;background:var(--brand);color:#fff}
-header h1{margin:0;font-size:22px;letter-spacing:.3px}
-header p{margin:0;opacity:.85;font-size:14px}
-nav{margin-left:auto;display:flex;gap:6px}
-nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
-nav button.on{background:#fff;color:var(--brand)}
-main{max-width:1000px;margin:0 auto;padding:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
-.langs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-.langs button,.btn{font:inherit;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.langs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.btn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
-.btn.no{background:#fff;color:var(--em);border-color:var(--em)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f1b24a;outline-offset:2px}
-.q{font-size:28px;line-height:1.3;margin:10px 0 20px;min-height:76px}
-.mic{width:100%;padding:20px;font-size:22px;border-radius:14px;border:0;background:var(--brand);color:#fff;cursor:pointer}
-.mic.rec{background:var(--em)}
-.row{display:flex;gap:8px;margin-top:14px}
-.row input{flex:1;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px}
-.heard{margin-top:18px;padding:14px;background:#eef3f1;border-radius:10px}
-.heard .row{margin-top:10px}
-.alert{background:var(--em);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
-.progress{height:6px;background:var(--line);border-radius:3px;margin-bottom:6px}
-.progress i{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .3s}
-.demo{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
-.demo .btn{padding:6px 12px;font-size:14px;margin:6px 6px 0 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.q{font-size:23px}}
-.item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-left-width:8px;border-radius:10px;margin-bottom:10px;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Kannada","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+.hide{display:none!important}
+.top{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;font-size:12.5px;color:var(--mute)}
+.seg{margin-left:auto;display:flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.seg button{font:inherit;font-size:14px;font-weight:500;padding:7px 16px;border:0;background:transparent;color:var(--mute);border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,31,30,.12)}
+main{max-width:1040px;margin:0 auto;padding:32px 24px 56px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 1px 2px rgba(15,31,30,.04),0 8px 28px rgba(15,31,30,.05)}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button{font:inherit;font-size:14px;font-weight:500;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mute);cursor:pointer}
+.langs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.voicebar{display:flex;gap:8px;align-items:center;margin-top:12px}
+.voicebar select{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--mute)}
+.voicebar .btn{padding:7px 14px;font-size:13px}
+#voiceMsg{font-size:12.5px;color:var(--mute);margin-top:6px}
+.stepline{display:flex;justify-content:space-between;margin:28px 0 8px;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--brand);border-radius:4px;transition:width .35s ease}
+.alert{margin-top:20px;padding:12px 16px;background:var(--em-t);border:1px solid var(--em-l);color:var(--em);border-radius:12px;font-weight:600;font-size:15px}
+.q{font-size:30px;line-height:1.35;font-weight:600;letter-spacing:-.015em;margin:28px 0 30px;min-height:84px}
+.mic{display:block;width:100%;max-width:380px;margin:0 auto;padding:17px 24px;border:0;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(15,92,84,.28);transition:background .2s,transform .1s}
+.mic:hover{background:var(--brand-d)}.mic:active{transform:scale(.98)}
+.mic.rec{background:var(--em);box-shadow:0 0 0 0 rgba(180,35,24,.45);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 16px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}.progress i{transition:none}}
+#micmsg{text-align:center;min-height:22px;font-size:14px;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:18px}
+.row input{flex:1;min-width:0;font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row input::placeholder{color:#8a9795}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:11px 20px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--bg)}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#fff}.btn.main:hover{background:var(--brand-d)}
+.btn.no{color:var(--em);border-color:var(--em-l);background:var(--em-t)}
+.auto{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:13px;color:var(--mute);cursor:pointer}
+.auto input{accent-color:var(--brand)}
+.heard{margin-top:6px;padding:18px 20px;background:var(--brand-t);border-radius:14px;font-size:17px}
+.heard b{font-weight:600}
+.heard .row{margin-top:14px}
+.demo{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.demo summary{cursor:pointer;font-weight:500;list-style:none}
+.demo summary::before{content:"+ ";font-weight:700}.demo[open] summary::before{content:"\2212  "}
+.demo .btn{padding:7px 14px;font-size:13px;font-weight:500;margin:10px 8px 0 0}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8fc9c1;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.grid h2{margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:15px;padding:14px 16px;margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-left-width:4px;border-radius:12px;cursor:pointer;transition:box-shadow .15s}
+.item:hover{box-shadow:0 4px 14px rgba(15,31,30,.08)}
 .item.sel{box-shadow:0 0 0 2px var(--brand)}
-.EMERGENCY{border-left-color:var(--em)}.URGENT{border-left-color:var(--ur)}.ROUTINE{border-left-color:var(--ro)}
-.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
-.tag.EMERGENCY{background:var(--em)}.tag.URGENT{background:var(--ur)}.tag.ROUTINE{background:var(--ro)}
-.sum{font-size:20px;font-weight:600;margin:8px 0 12px}
-.meta{color:var(--mute);font-size:14px}
-.kv{margin:10px 0;font-size:15px}.kv b{display:inline-block;min-width:110px}
-select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
-.note{font-size:13px;color:var(--mute);margin-top:16px}
-.hide{display:none}
+.item.EMERGENCY{border-left-color:var(--em)}.item.URGENT{border-left-color:var(--ur)}.item.ROUTINE{border-left-color:var(--ro)}
+.tag{display:inline-block;flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid}
+.tag.EMERGENCY{background:var(--em-t);color:var(--em);border-color:var(--em-l)}
+.tag.URGENT{background:var(--ur-t);color:var(--ur);border-color:var(--ur-l)}
+.tag.ROUTINE{background:var(--ro-t);color:var(--ro);border-color:var(--ro-l)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(15,31,30,.04)}
+.sum{font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin:12px 0 6px}
+.meta{font-size:13.5px;color:var(--mute)}
+.kv{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.kv b{flex:none;width:140px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.card h3{margin:22px 0 8px;font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+select{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:22px}.q{font-size:25px}.top{padding:12px 16px}main{padding:20px 14px 40px}}
+
+body{background:radial-gradient(900px 380px at 88% -60px,#d9eae6 0,transparent 70%),radial-gradient(700px 320px at -5% 18%,#eaf2ef 0,transparent 70%),var(--bg);background-attachment:fixed}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.hero{grid-column:1/-1;padding:4px 2px 6px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.hero .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fb597;box-shadow:0 0 0 4px #d3efe8}
+.hero h2{margin:8px 0 6px;font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.025em}
+.hero p{margin:0;max-width:560px;color:var(--mute);font-size:16px}
+.side{display:flex;flex-direction:column;gap:18px}
+.sidecard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(15,31,30,.04)}
+.sidecard h3{margin:0 0 14px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ans{list-style:none;margin:0;padding:0}
+.ans li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.ans li:first-child{border-top:0;padding-top:0}
+.ans i{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid var(--line);background:#fff}
+.ans li.cur i{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-t)}
+.ans li.done i{background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.3 4.6-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--brand)}
+.ans b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ans span{display:block;font-size:15px;color:var(--ink);word-break:break-word}
+.ans li:not(.done) span{color:#9aa7a5}
+.how{list-style:none;margin:0;padding:0;counter-reset:s}
+.how li{counter-increment:s;display:flex;gap:12px;padding:8px 0;font-size:14.5px;color:var(--mute)}
+.how li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:8px;background:var(--brand-t);color:var(--brand);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.how b{color:var(--ink);font-weight:600}
+.privacy{display:flex;gap:10px;font-size:13px;color:var(--mute);padding:0 4px}
+.privacy svg{flex:none;width:18px;height:18px;color:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,31,30,.04)}
+.stat strong{display:block;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.stat span{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.stat.em strong{color:var(--em)}.stat.ur strong{color:var(--ur)}.stat.ro strong{color:var(--ro)}
+.stat.em{border-top:3px solid var(--em)}.stat.ur{border-top:3px solid var(--ur)}.stat.ro{border-top:3px solid var(--ro)}.stat.tt{border-top:3px solid var(--brand)}
+.empty{text-align:center;padding:36px 20px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mute);background:rgba(255,255,255,.6)}
+.empty svg{width:40px;height:40px;color:#9fb9b4;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:27px}}
+
+.kiosk{max-width:720px;margin:0 auto}
+.kiosk .hero{padding:0 2px 20px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.steps i.done{background:var(--brand)}.steps i.cur{background:#7fb8ae}
+.foot{margin-top:22px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.flow{list-style:none;margin:0;padding:0;display:flex;gap:6px 22px;flex-wrap:wrap;justify-content:center;counter-reset:s}
+.flow li{counter-increment:s;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.flow li::before{content:counter(s);width:22px;height:22px;border-radius:7px;background:var(--brand-t);color:var(--brand);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.flow b{color:var(--ink);font-weight:600}
+.foot .privacy{max-width:520px;justify-content:center;text-align:left}
+button.stat{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}
+button.stat:hover{box-shadow:0 4px 14px rgba(15,31,30,.08)}
+.stat.on{box-shadow:0 0 0 2px var(--brand)}
+.item .wait{margin-left:auto;flex:none;font-size:12.5px;color:var(--mute);white-space:nowrap;padding-top:3px}
+.demo .voicebar{margin:12px 0 4px}
+.langs button{padding:10px 18px}.btn{min-height:44px}.seg button{padding:9px 18px}
+.row input::placeholder{color:#6f7d7b}
+.empty a,.empty button.link{color:var(--brand);font:inherit;font-weight:600;background:none;border:0;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>PreDOC</h1><p>Voice pre-consultation and triage (demo v3)</p></div>
-  <nav><button id="tP" class="on">Patient kiosk</button><button id="tD">Doctor dashboard</button></nav>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0f5c54"/><path d="M17 8v18M8 17h18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+    <div><h1>PreDOC</h1><p>Voice pre-consultation and triage</p></div>
+  </div>
+  <nav class="seg"><button id="tP" class="on">Patient</button><button id="tD">Doctor</button></nav>
 </header>
 <main>
-<section id="vP" class="card">
+<section id="vP" class="kiosk">
+<div class="hero"><span class="eyebrow">Pre-consultation</span><h2>Tell us how you're feeling</h2>
+<p>Speak in your own language. The doctor sees a clear summary before you walk in, so serious cases are seen first.</p></div>
+<div class="panel">
   <div class="langs" id="langs"></div>
-  <div class="row" style="margin:-6px 0 6px;align-items:center"><select id="voiceSel" aria-label="Voice" style="flex:1;min-width:0"></select><button class="btn" id="vtest">Test voice</button></div>
-  <div id="voiceMsg" class="meta" style="margin-bottom:12px"></div>
-  <div class="progress"><i id="bar" style="width:0"></i></div>
+    <div id="voiceMsg"></div>
+  <div class="stepline"><span id="step"></span><span></span></div>
+  <div class="steps" id="bar" aria-hidden="true"></div>
   <div id="alert" class="alert hide"></div>
   <div class="q" id="q"></div>
   <div id="inputArea">
     <button class="mic" id="mic"></button>
-    <div id="micmsg" class="meta" style="color:var(--em);margin-top:8px"></div>
-    <label class="meta" style="display:block;margin-top:8px"><input type="checkbox" id="auto" checked> Hands-free: listen automatically after each question</label>
-    <div class="row"><input id="txt" placeholder="Type your answer" aria-label="Type your answer"><button class="btn main" id="send">OK</button></div>
+    <div id="micmsg" class="meta" style="color:var(--em)"></div>
+    <div class="row"><input id="txt" placeholder="Or type your answer" aria-label="Type your answer"><button class="btn main" id="send">OK</button></div>
+    <label class="auto"><input type="checkbox" id="auto" checked> Hands-free: listen automatically after each question</label>
   </div>
   <div id="heard" class="heard hide"></div>
   <div id="consent" class="hide row"></div>
-  <div class="demo">Demo patients (runs a full intake automatically):<br>
+  <details class="demo"><summary>Settings and demo patients</summary>
+    <div class="voicebar"><select id="voiceSel" aria-label="Voice"></select><button class="btn" id="vtest">Test voice</button></div>
     <button class="btn" id="d1">Lakshmi, 58, Kannada, chest pain</button>
     <button class="btn" id="d2">Mild cold, 30, English</button>
     <button class="btn" id="d3">Child fever, 3, Hindi</button>
-  </div>
+  </details>
+</div>
+<div class="foot">
+  <ol class="flow"><li><span><b>Speak</b> in your language</span></li><li><span><b>Answer</b> a few questions</span></li><li><span><b>Priority</b> set by safety rules</span></li><li><span><b>Doctor</b> sees a summary</span></li></ol>
+  <div class="privacy"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l6 2.3v4.6c0 3.8-2.5 6.7-6 8.1-3.5-1.4-6-4.3-6-8.1V4.8l6-2.3z"/><path d="M7.4 10l2 2 3.4-3.8"/></svg><span>Your answers are shared only with the doctor. This tool supports the doctor and does not diagnose.</span></div>
+</div>
 </section>
 
 <section id="vD" class="hide">
+  <div class="stats">
+    <button class="stat em" data-f="EMERGENCY"><strong id="cE">0</strong><span>Emergency</span></button>
+    <button class="stat ur" data-f="URGENT"><strong id="cU">0</strong><span>Urgent</span></button>
+    <button class="stat ro" data-f="ROUTINE"><strong id="cR">0</strong><span>Routine</span></button>
+    <button class="stat tt" data-f=""><strong id="cT">0</strong><span>Total waiting</span></button>
+  </div>
   <div class="grid">
-    <div><h2 style="margin-top:0">Queue</h2><div id="queue"></div>
-      <button class="btn" id="clear">Clear queue</button></div>
-    <div class="card" id="detail"><p class="meta">Select a patient to see the one-page summary.</p></div>
+    <div><h2>Queue</h2><div id="queue"></div><button class="btn" id="clear">Clear queue</button></div>
+    <div class="card" id="detail"><div class="empty" style="border:0"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="6"/><path d="M8 34c1-7 6-11 12-11s11 4 12 11"/></svg><b>Select a patient</b>Their one-page summary, transcript and override appear here.</div></div>
   </div>
   <p class="note">Decision support only. This tool does not diagnose or prescribe. The doctor can override any priority.</p>
 </section>
@@ -92,7 +195,7 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
 const L = {
  en:{name:"English",sr:"en-IN",
   consent:"Your answers will be shared only with the doctor. Do you agree?",yes:"Yes",no:"No",
-  speak:"Tap to speak",heard:"You said:",ok:"Is this correct?",
+  speak:"Tap to speak",listen:"Listening… tap when done",heard:"You said:",ok:"Is this correct?",
   done:"Thank you. Please wait, you will be called.",next:"New patient",
   alert:"Possible emergency. Hospital staff have been alerted.",
   q:{age:"How old are you?",complaint:"What problem do you have today?",duration:"Since when do you have this problem?",
@@ -100,7 +203,7 @@ const L = {
      conditions:"Do you have sugar, BP, or any other illness?",allergies:"Are you allergic to any medicine?"}},
  hi:{name:"हिन्दी",sr:"hi-IN",
   consent:"आपके जवाब केवल डॉक्टर को दिखाए जाएंगे। क्या आप सहमत हैं?",yes:"हाँ",no:"नहीं",
-  speak:"बोलने के लिए दबाएँ",heard:"आपने कहा:",ok:"क्या यह सही है?",
+  speak:"बोलने के लिए दबाएँ",listen:"सुन रहा हूँ… पूरा होने पर दबाएँ",heard:"आपने कहा:",ok:"क्या यह सही है?",
   done:"धन्यवाद। कृपया प्रतीक्षा करें, आपको बुलाया जाएगा।",next:"नया मरीज़",
   alert:"संभावित आपातकाल। अस्पताल स्टाफ को सूचित कर दिया गया है।",
   q:{age:"आपकी उम्र कितनी है?",complaint:"आज आपको क्या तकलीफ़ है?",duration:"यह तकलीफ़ कब से है?",
@@ -108,7 +211,7 @@ const L = {
      conditions:"क्या आपको शुगर, बीपी या कोई और बीमारी है?",allergies:"क्या आपको किसी दवा से एलर्जी है?"}},
  kn:{name:"ಕನ್ನಡ",sr:"kn-IN",
   consent:"ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ವೈದ್ಯರಿಗೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ. ನೀವು ಒಪ್ಪುತ್ತೀರಾ?",yes:"ಹೌದು",no:"ಇಲ್ಲ",
-  speak:"ಮಾತನಾಡಲು ಒತ್ತಿ",heard:"ನೀವು ಹೇಳಿದ್ದು:",ok:"ಇದು ಸರಿಯೇ?",
+  speak:"ಮಾತನಾಡಲು ಒತ್ತಿ",listen:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ",heard:"ನೀವು ಹೇಳಿದ್ದು:",ok:"ಇದು ಸರಿಯೇ?",
   done:"ಧನ್ಯವಾದಗಳು. ದಯವಿಟ್ಟು ಕಾಯಿರಿ, ನಿಮ್ಮನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ.",next:"ಹೊಸ ರೋಗಿ",
   alert:"ತುರ್ತು ಸಾಧ್ಯತೆ. ಆಸ್ಪತ್ರೆ ಸಿಬ್ಬಂದಿಗೆ ತಿಳಿಸಲಾಗಿದೆ.",
   q:{age:"ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?",complaint:"ನಿಮಗೆ ಇಂದು ಏನು ತೊಂದರೆ ಇದೆ?",duration:"ಈ ತೊಂದರೆ ಯಾವಾಗಿನಿಂದ ಇದೆ?",
@@ -247,8 +350,9 @@ function browserSay(text,done){try{speechSynthesis.cancel();const vs=voices();
 try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
 
 function render(){
- const p=L[lang];$("mic").textContent="🎤  "+p.speak;
- $("bar").style.width=Math.max(0,S.step)/SLOTS.length*100+"%";
+ const p=L[lang];$("mic").textContent=p.speak;
+ $("step").textContent=S.step>=0&&S.step<SLOTS.length?(S.step+1)+" / "+SLOTS.length:"";
+ $("bar").innerHTML=SLOTS.map((_,i)=>'<i class="'+(S.step>i?"done":S.step===i?"cur":"")+'"></i>').join("");
  $("heard").classList.toggle("hide",!pending);$("consent").classList.add("hide");$("inputArea").classList.remove("hide");
  if(S.step===-1){$("q").textContent=p.consent;$("inputArea").classList.add("hide");
    $("consent").classList.remove("hide");
@@ -267,7 +371,7 @@ let finalText="",interimText="",silenceT=null,auto=true,retries=0,mode="answer";
 const YES=/\b(yes|yeah|yep|correct|right|ok|okay|sure)\b|हाँ|हां|सही|ठीक|ಹೌದು|ಸರಿ|ಓಕೆ|ಆಯ್ತು/i;
 const NO=/\b(no|nope|wrong|incorrect)\b|नहीं|नही|गलत|ಇಲ್ಲ|ತಪ್ಪು|ಬೇಡ|ಅಲ್ಲ/i;
 function stopListen(){clearTimeout(silenceT);const r=rec;rec=null;try{r&&r.stop()}catch(e){}
- $("mic").classList.remove("rec");$("mic").textContent="🎤  "+L[lang].speak}
+ $("mic").classList.remove("rec");$("mic").textContent=L[lang].speak}
 function ask(){retries=0;mode="answer";
  say(L[lang].q[SLOTS[S.step]],()=>{if(auto&&!demoOn)listen()})}
 function confirmVoice(){mode="confirm";const p=L[lang];
@@ -286,11 +390,11 @@ function listen(){
  try{if(typeof aud!=="undefined"&&aud)aud.pause();speechSynthesis.cancel()}catch(e){}
  rec=new SR();rec.lang=L[lang].sr;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
  finalText="";interimText="";
- $("mic").classList.add("rec");$("mic").textContent="⏹   ● ● ●";
+ $("mic").classList.add("rec");$("mic").textContent=L[lang].listen;
  rec.onresult=e=>{interimText="";
   for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
    if(r.isFinal)finalText+=r[0].transcript+" ";else interimText+=r[0].transcript}
-  $("micmsg").style.color="var(--mute)";$("micmsg").textContent="🎤 "+(finalText+interimText);
+  $("micmsg").style.color="var(--mute)";$("micmsg").textContent=(finalText+interimText);
   clearTimeout(silenceT);silenceT=setTimeout(finishListen,2200)};
  rec.onerror=e=>{const m={"not-allowed":"Microphone blocked. Allow the microphone in the address bar and reload.",
   "service-not-allowed":"Microphone blocked. Run this page from localhost.",
@@ -300,7 +404,7 @@ function listen(){
   $("micmsg").style.color="var(--em)";$("micmsg").textContent=m[e.error]||("Speech error: "+e.error);};
  rec.onend=()=>{if(rec)finishListen()};
  $("micmsg").textContent="";
- try{rec.start()}catch(err){rec=null;$("mic").classList.remove("rec");$("mic").textContent="🎤  "+L[lang].speak;$("micmsg").textContent="Could not start: "+err.message}}
+ try{rec.start()}catch(err){rec=null;$("mic").classList.remove("rec");$("mic").textContent=L[lang].speak;$("micmsg").textContent="Could not start: "+err.message}}
 
 function dg(t){return t.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/[೦-೯]/g,c=>c.charCodeAt(0)-0xCE6)}
 function commit(text){stopListen();
@@ -346,16 +450,25 @@ function summary(p){
  const parts=[(p.age?p.age+"y":"age ?"),f.join(", ")||"complaint unclear",p.duration||"",
   p.keys.includes("left_arm")?"radiating to left arm":"",c.join(", ")].filter(Boolean);
  return parts.join(", ");}
+let filt=null;
+function ago(t){const m=Math.floor((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min":Math.floor(m/60)+" h"}
 function renderQueue(){
- const a=load().sort((x,y)=>ORD[lvl(x)]-ORD[lvl(y)]||x.t-y.t),q=$("queue");q.innerHTML="";
- if(!a.length){q.innerHTML='<p class="meta">No patients yet. Run a demo patient on the kiosk tab.</p>'}
+ const all=load().sort((x,y)=>ORD[lvl(x)]-ORD[lvl(y)]||x.t-y.t),q=$("queue");
+ for(const [id,lv] of [["cE","EMERGENCY"],["cU","URGENT"],["cR","ROUTINE"]]){
+  $(id).textContent=all.filter(p=>lvl(p)===lv).length;$(id).closest(".stat").classList.toggle("on",filt===lv)}
+ $("cT").textContent=all.length;$("cT").closest(".stat").classList.toggle("on",!filt);
+ const a=filt?all.filter(p=>lvl(p)===filt):all;q.innerHTML="";
+ if(!a.length){q.innerHTML=all.length
+  ?'<div class="empty"><b>No '+filt.toLowerCase()+' patients</b>Select Total waiting to see everyone.</div>'
+  :'<div class="empty"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="24" height="29" rx="4"/><path d="M15 6V4h10v2M14 17h12M14 23h12M14 29h7"/></svg><b>No patients waiting</b>Completed intakes appear here, sorted by urgency.</div>';return}
  a.forEach(p=>{const b=document.createElement("button");b.className="item "+lvl(p)+(p.id===selId?" sel":"");
-  b.innerHTML=`<span class="tag ${lvl(p)}">${lvl(p)}</span><span></span>`;
-  b.lastChild.textContent=summary(p)+(p.partial?" (intake in progress)":"");
+  b.innerHTML='<span class="tag '+lvl(p)+'">'+lvl(p)+'</span><span class="sm"></span><span class="wait"></span>';
+  b.querySelector(".sm").textContent=summary(p)+(p.partial?" (intake in progress)":"");
+  b.querySelector(".wait").textContent=ago(p.t);
   b.onclick=()=>{selId=p.id;renderQueue();renderDetail()};q.appendChild(b)});
 }
 function renderDetail(){
- const p=load().find(x=>x.id===selId),d=$("detail");if(!p){d.innerHTML='<p class="meta">Select a patient to see the one-page summary.</p>';return}
+ const p=load().find(x=>x.id===selId),d=$("detail");if(!p){d.innerHTML='<div class="empty" style="border:0"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="6"/><path d="M8 34c1-7 6-11 12-11s11 4 12 11"/></svg><b>Select a patient</b>Their one-page summary, transcript and override appear here.</div>';return}
  d.innerHTML=`<span class="tag ${lvl(p)}">${lvl(p)}</span>
  <div class="sum"></div><div class="meta"></div>
  <div class="kv"><b>Severity</b><span id="s"></span></div>
@@ -380,6 +493,8 @@ function tab(d){$("vP").classList.toggle("hide",d);$("vD").classList.toggle("hid
 $("tP").onclick=()=>tab(false);$("tD").onclick=()=>tab(true);
 setInterval(()=>{if(!$("vD").classList.contains("hide")){renderQueue();if(selId)renderDetail()}},3000);
 
+
+document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{const f=b.dataset.f||null;filt=(filt===f?null:f);renderQueue()});
 renderLangs();newSession();
 </script>
 </body>

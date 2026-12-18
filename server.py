@@ -1,4 +1,4 @@
-import asyncio, json, os, urllib.parse, urllib.request
+import asyncio, hashlib, json, os, urllib.parse, urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import edge_tts
 
@@ -17,8 +17,8 @@ scan=function(t){return(S.llm&&S.llm.keys)?S.llm.keys:_scan(t)};
 commit=async function(text){
  try{const r=await fetch("/extract",{method:"POST",body:JSON.stringify({text:text})});S.llm=await r.json()}catch(e){S.llm=null}
  _commit(text);S.llm=null};
-let _warmBusy=false;
-async function warm(){if(!srv||_warmBusy)return;_warmBusy=true;const p=L[lang];
+let _warmBusy=false;const _w={};
+async function warm(){if(!srv||_warmBusy||_w[lang])return;_w[lang]=1;_warmBusy=true;const p=L[lang];
  for(const t of [p.consent,...SLOTS.map(s=>p.q[s]),p.done,p.alert]){
   try{await fetch("/tts?lang="+lang+"&text="+encodeURIComponent(t))}catch(e){}}
  _warmBusy=false}
@@ -27,14 +27,22 @@ warm();
 </script>"""
 
 CACHE = {}
+os.makedirs("tts_cache", exist_ok=True)
 
 async def synth(text, voice):
     if (text, voice) in CACHE:
+        return CACHE[(text, voice)]
+    path = os.path.join("tts_cache", hashlib.sha1((voice + "|" + text).encode()).hexdigest() + ".mp3")
+    if os.path.exists(path):
+        CACHE[(text, voice)] = open(path, "rb").read()
         return CACHE[(text, voice)]
     data = b""
     async for c in edge_tts.Communicate(text, voice, rate="-10%").stream():
         if c["type"] == "audio":
             data += c["data"]
+    if not data:
+        raise RuntimeError("no audio returned")
+    open(path, "wb").write(data)
     CACHE[(text, voice)] = data
     return data
 
