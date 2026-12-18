@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreDOC demo</title>
+<style>
+:root{--bg:#f4f6f3;--ink:#17262b;--mute:#5c6b6f;--line:#d5dcd8;--card:#fff;--em:#c0352b;--ur:#c98200;--ro:#2c7a56;--brand:#12606b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI","Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;background:var(--brand);color:#fff}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}
+header p{margin:0;opacity:.85;font-size:14px}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:#fff;color:var(--brand)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.langs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.langs button,.btn{font:inherit;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.langs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.no{background:#fff;color:var(--em);border-color:var(--em)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f1b24a;outline-offset:2px}
+.q{font-size:28px;line-height:1.3;margin:10px 0 20px;min-height:76px}
+.mic{width:100%;padding:20px;font-size:22px;border-radius:14px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+.mic.rec{background:var(--em)}
+.row{display:flex;gap:8px;margin-top:14px}
+.row input{flex:1;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px}
+.heard{margin-top:18px;padding:14px;background:#eef3f1;border-radius:10px}
+.heard .row{margin-top:10px}
+.alert{background:var(--em);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.progress{height:6px;background:var(--line);border-radius:3px;margin-bottom:6px}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .3s}
+.demo{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.demo .btn{padding:6px 12px;font-size:14px;margin:6px 6px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.q{font-size:23px}}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-left-width:8px;border-radius:10px;margin-bottom:10px;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit}
+.item.sel{box-shadow:0 0 0 2px var(--brand)}
+.EMERGENCY{border-left-color:var(--em)}.URGENT{border-left-color:var(--ur)}.ROUTINE{border-left-color:var(--ro)}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
+.tag.EMERGENCY{background:var(--em)}.tag.URGENT{background:var(--ur)}.tag.ROUTINE{background:var(--ro)}
+.sum{font-size:20px;font-weight:600;margin:8px 0 12px}
+.meta{color:var(--mute);font-size:14px}
+.kv{margin:10px 0;font-size:15px}.kv b{display:inline-block;min-width:110px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>PreDOC</h1><p>Voice pre-consultation and triage (demo)</p></div>
+  <nav><button id="tP" class="on">Patient kiosk</button><button id="tD">Doctor dashboard</button></nav>
+</header>
+<main>
+<section id="vP" class="card">
+  <div class="langs" id="langs"></div>
+  <div class="row" style="margin:-6px 0 6px;align-items:center"><select id="voiceSel" aria-label="Voice" style="flex:1;min-width:0"></select><button class="btn" id="vtest">Test voice</button></div>
+  <div id="voiceMsg" class="meta" style="margin-bottom:12px"></div>
+  <div class="progress"><i id="bar" style="width:0"></i></div>
+  <div id="alert" class="alert hide"></div>
+  <div class="q" id="q"></div>
+  <div id="inputArea">
+    <button class="mic" id="mic"></button>
+    <div id="micmsg" class="meta" style="color:var(--em);margin-top:8px"></div>
+    <div class="row"><input id="txt" placeholder="Type your answer" aria-label="Type your answer"><button class="btn main" id="send">OK</button></div>
+  </div>
+  <div id="heard" class="heard hide"></div>
+  <div id="consent" class="hide row"></div>
+  <div class="demo">Demo patients (runs a full intake automatically):<br>
+    <button class="btn" id="d1">Lakshmi, 58, Kannada, chest pain</button>
+    <button class="btn" id="d2">Mild cold, 30, English</button>
+    <button class="btn" id="d3">Child fever, 3, Hindi</button>
+  </div>
+</section>
+
+<section id="vD" class="hide">
+  <div class="grid">
+    <div><h2 style="margin-top:0">Queue</h2><div id="queue"></div>
+      <button class="btn" id="clear">Clear queue</button></div>
+    <div class="card" id="detail"><p class="meta">Select a patient to see the one-page summary.</p></div>
+  </div>
+  <p class="note">Decision support only. This tool does not diagnose or prescribe. The doctor can override any priority.</p>
+</section>
+</main>
+
+<script>
+/* ---------- Language packs ---------- */
+const L = {
+ en:{name:"English",sr:"en-IN",
+  consent:"Your answers will be shared only with the doctor. Do you agree?",yes:"Yes",no:"No",
+  speak:"Tap to speak",heard:"You said:",ok:"Is this correct?",
+  done:"Thank you. Please wait, you will be called.",next:"New patient",
+  alert:"Possible emergency. Hospital staff have been alerted.",
+  q:{age:"How old are you?",complaint:"What problem do you have today?",duration:"Since when do you have this problem?",
+     severity:"Is it mild, medium, or severe?",associated:"Any other problem, like fever, sweating, or breathlessness?",
+     conditions:"Do you have sugar, BP, or any other illness?",allergies:"Are you allergic to any medicine?"}},
+ hi:{name:"हिन्दी",sr:"hi-IN",
+  consent:"आपके जवाब केवल डॉक्टर को दिखाए जाएंगे। क्या आप सहमत हैं?",yes:"हाँ",no:"नहीं",
+  speak:"बोलने के लिए दबाएँ",heard:"आपने कहा:",ok:"क्या यह सही है?",
+  done:"धन्यवाद। कृपया प्रतीक्षा करें, आपको बुलाया जाएगा।",next:"नया मरीज़",
+  alert:"संभावित आपातकाल। अस्पताल स्टाफ को सूचित कर दिया गया है।",
+  q:{age:"आपकी उम्र कितनी है?",complaint:"आज आपको क्या तकलीफ़ है?",duration:"यह तकलीफ़ कब से है?",
+     severity:"दर्द हल्का, मध्यम या बहुत तेज़ है?",associated:"क्या बुखार, पसीना या सांस की तकलीफ़ जैसी कोई और परेशानी है?",
+     conditions:"क्या आपको शुगर, बीपी या कोई और बीमारी है?",allergies:"क्या आपको किसी दवा से एलर्जी है?"}},
+ kn:{name:"ಕನ್ನಡ",sr:"kn-IN",
+  consent:"ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ವೈದ್ಯರಿಗೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ. ನೀವು ಒಪ್ಪುತ್ತೀರಾ?",yes:"ಹೌದು",no:"ಇಲ್ಲ",
+  speak:"ಮಾತನಾಡಲು ಒತ್ತಿ",heard:"ನೀವು ಹೇಳಿದ್ದು:",ok:"ಇದು ಸರಿಯೇ?",
+  done:"ಧನ್ಯವಾದಗಳು. ದಯವಿಟ್ಟು ಕಾಯಿರಿ, ನಿಮ್ಮನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ.",next:"ಹೊಸ ರೋಗಿ",
+  alert:"ತುರ್ತು ಸಾಧ್ಯತೆ. ಆಸ್ಪತ್ರೆ ಸಿಬ್ಬಂದಿಗೆ ತಿಳಿಸಲಾಗಿದೆ.",
+  q:{age:"ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?",complaint:"ನಿಮಗೆ ಇಂದು ಏನು ತೊಂದರೆ ಇದೆ?",duration:"ಈ ತೊಂದರೆ ಯಾವಾಗಿನಿಂದ ಇದೆ?",
+     severity:"ಸ್ವಲ್ಪವೇ, ಮಧ್ಯಮವೇ, ಅಥವಾ ತುಂಬಾ ಜಾಸ್ತಿಯೇ?",associated:"ಜ್ವರ, ಬೆವರು, ಉಸಿರಾಟದ ತೊಂದರೆ ಅಂತಹ ಬೇರೆ ತೊಂದರೆ ಇದೆಯೇ?",
+     conditions:"ನಿಮಗೆ ಸಕ್ಕರೆ ಕಾಯಿಲೆ, ಬಿಪಿ ಅಥವಾ ಬೇರೆ ಕಾಯಿಲೆ ಇದೆಯೇ?",allergies:"ಯಾವುದಾದರೂ ಔಷಧಿಯಿಂದ ಅಲರ್ಜಿ ಇದೆಯೇ?"}}
+};
+const SLOTS=["age","complaint","duration","severity","associated","conditions","allergies"];
+
+/* ---------- Keyword extraction (replace with an LLM later) ---------- */
+const K={
+ chest_pain:["chest","सीने","छाती","ಎದೆ"],
+ left_arm:["left arm","बाएं हाथ","बाएँ हाथ","ಎಡ ಕೈ","ಎಡಗೈ","ಎಡ ತೋಳ"],
+ sweating:["sweat","पसीना","ಬೆವರು","ಬೆವರ"],
+ breathlessness:["breath","सांस","साँस","ಉಸಿರ"],
+ fever:["fever","बुखार","ಜ್ವರ"],
+ heavy_bleeding:["bleeding","खून बह","खून आ","ರಕ್ತಸ್ರಾವ","ರಕ್ತ ಬರ"],
+ unconscious:["unconscious","faint","बेहोश","ಪ್ರಜ್ಞೆ","ಮೂರ್ಛೆ"],
+ slurred_speech:["slurred","face droop","लड़खड़ा","ತೊದಲ"],
+ seizure:["seizure","fits","दौरा","ಸೆಳೆತ"],
+ vomiting:["vomit","उल्टी","ವಾಂತಿ"],
+ cough:["cough","खांसी","ಕೆಮ್ಮು"],
+ headache:["headache","सिर दर्द","ತಲೆ ನೋವು","ತಲೆನೋವು"],
+ cold:["cold","जुकाम","ನೆಗಡಿ"],
+ diabetes:["diabet","sugar","शुगर","मधुमेह","ಸಕ್ಕರೆ","ಮಧುಮೇಹ"],
+ hypertension:["bp","blood pressure","बीपी","ಬಿಪಿ"]
+};
+const LABEL={chest_pain:"chest pain",left_arm:"radiating to left arm",sweating:"sweating",breathlessness:"breathlessness",fever:"fever",
+ heavy_bleeding:"heavy bleeding",unconscious:"unconscious/fainting",slurred_speech:"slurred speech",seizure:"seizure",vomiting:"vomiting",
+ cough:"cough",headache:"headache",cold:"cold",diabetes:"diabetic",hypertension:"hypertension"};
+const NONE=/^\s*(no|none|nothing|nope|नहीं|नही|कोई नहीं|ಇಲ್ಲ|ಯಾವುದೂ ಇಲ್ಲ)\s*$/i;
+
+function scan(text){const t=text.toLowerCase(),out=[];
+ for(const k in K) if(K[k].some(w=>t.includes(w))) out.push(k);return out;}
+
+function parseDuration(t){const s=t.toLowerCase();
+ const m=s.match(/(\d+)\s*(hour|hr|घंटे|घण्टे|ಗಂಟೆ|day|दिन|ದಿನ|week|हफ्त|सप्ताह|ವಾರ|month|महीन|ತಿಂಗಳ)/);
+ if(m){const n=+m[1],u=m[2];
+  if(/hour|hr|घंटे|घण्टे|ಗಂಟೆ/.test(u))return n+" hrs";
+  if(/day|दिन|ದಿನ/.test(u))return n+" days";
+  if(/week|हफ्त|सप्ताह|ವಾರ/.test(u))return n+" weeks";return n+" months";}
+ if(/morning|सुबह|ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ/.test(s))return "since morning";
+ if(/today|आज|ಇಂದು/.test(s))return "since today";
+ return t.trim();}
+
+function parseSeverity(t){const s=t.toLowerCase(),n=s.match(/\d+/);
+ if(n)return +n[0]>=7?"severe":+n[0]>=4?"moderate":"mild";
+ if(/severe|very|bad|बहुत|तेज़|तेज|ತುಂಬಾ|ಜಾಸ್ತಿ|ಹೆಚ್ಚು/.test(s))return "severe";
+ if(/mild|little|हल्का|ಸ್ವಲ್ಪ/.test(s))return "mild";
+ return "moderate";}
+
+/* ---------- Triage rules: code decides, not the LLM ---------- */
+function triage(d){
+ const k=new Set(d.keys),age=d.age||0;
+ if(k.has("chest_pain")&&(k.has("left_arm")||k.has("sweating")||k.has("breathlessness")||k.has("diabetes")))
+   return ["EMERGENCY","Possible cardiac event"];
+ for(const f of ["breathlessness","unconscious","heavy_bleeding","slurred_speech","seizure"])
+   if(k.has(f)) return ["EMERGENCY","Critical symptom: "+LABEL[f]];
+ if(k.has("chest_pain")) return ["URGENT","Chest pain"];
+ if(k.has("fever")&&(age&&age<5||age>65)) return ["URGENT","Fever in high-risk age group"];
+ if(d.severity==="severe") return ["URGENT","Severe symptoms reported"];
+ if(k.has("vomiting")&&k.has("diabetes")) return ["URGENT","Vomiting in a diabetic patient"];
+ if(!d.complaint) return ["URGENT","Incomplete data, escalated for safety"];
+ return ["ROUTINE","No red flags found"];}
+
+/* ---------- Storage (queue shared between tabs) ---------- */
+const QK="predoc_queue";
+function load(){try{return JSON.parse(localStorage.getItem(QK)||"[]")}catch(e){return []}}
+function store(a){try{localStorage.setItem(QK,JSON.stringify(a))}catch(e){}}
+function upsert(p){const a=load(),i=a.findIndex(x=>x.id===p.id);
+ if(i>=0){p.override=a[i].override;a[i]=p}else a.push(p);store(a);}
+
+/* ---------- Patient flow ---------- */
+const $=id=>document.getElementById(id);
+let lang="kn",S=null,pending=null,rec=null,demoOn=false;
+
+function newSession(){S={id:"P"+Date.now(),step:-1,data:{keys:[],transcript:[]},t:Date.now()};pending=null;
+ $("alert").classList.add("hide");render();}
+function renderLangs(){$("langs").innerHTML="";
+ for(const k in L){const b=document.createElement("button");b.textContent=L[k].name;b.className=k===lang?"on":"";
+  b.onclick=()=>{lang=k;render();renderLangs()};$("langs").appendChild(b);}
+ fillVoices();}
+
+const vscore=v=>(/natural|neural|online/i.test(v.name)?3:0)+(/google|microsoft/i.test(v.name)?2:0)
+ +(v.lang.replace("_","-").toLowerCase()===L[lang].sr.toLowerCase()?4:0);
+function voices(){const pre=L[lang].sr.split("-")[0];
+ return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(pre)).sort((a,b)=>vscore(b)-vscore(a));}
+function fillVoices(){try{const s=$("voiceSel"),vs=voices();s.innerHTML="";
+ vs.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";s.appendChild(o)});
+ $("voiceMsg").textContent=(vs.length||srv)?"":"No "+L[lang].name+" voice is installed on this device, so the question is shown as text only. Install a voice (Windows: Settings > Time & language > Speech > Add voices), or use Microsoft Edge, which includes natural Indian voices.";}catch(e){}}
+let srv=true,aud=null;
+function say(text){
+ if(!srv)return browserSay(text);
+ try{if(aud)aud.pause();try{speechSynthesis.cancel()}catch(e){}
+  aud=new Audio("/tts?lang="+lang+"&text="+encodeURIComponent(text));
+  aud.onerror=()=>{srv=false;fillVoices();browserSay(text)};
+  aud.play().catch(()=>{});}
+ catch(e){srv=false;browserSay(text)}}
+function browserSay(text){try{speechSynthesis.cancel();const vs=voices();
+ if(!vs.length&&lang!=="en")return;
+ const u=new SpeechSynthesisUtterance(text);u.lang=L[lang].sr;u.rate=.85;u.pitch=1;
+ const v=vs.find(x=>x.name===$("voiceSel").value)||vs[0];
+ if(v){u.voice=v;u.lang=v.lang}
+ speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
+
+function render(){
+ const p=L[lang];$("mic").textContent="🎤  "+p.speak;
+ $("bar").style.width=Math.max(0,S.step)/SLOTS.length*100+"%";
+ $("heard").classList.toggle("hide",!pending);$("consent").classList.add("hide");$("inputArea").classList.remove("hide");
+ if(S.step===-1){$("q").textContent=p.consent;$("inputArea").classList.add("hide");
+   $("consent").classList.remove("hide");
+   $("consent").innerHTML=`<button class="btn main" id="cy">${p.yes}</button><button class="btn no" id="cn">${p.no}</button>`;
+   $("cy").onclick=()=>{S.step=0;render();say(p.q[SLOTS[0]])};$("cn").onclick=newSession;return;}
+ if(S.step>=SLOTS.length){$("q").textContent=p.done;$("inputArea").classList.add("hide");$("heard").classList.remove("hide");
+   $("heard").innerHTML=`<button class="btn main" id="nx">${p.next}</button>`;$("nx").onclick=newSession;return;}
+ $("q").textContent=p.q[SLOTS[S.step]];
+ if(pending){$("inputArea").classList.add("hide");
+  $("heard").innerHTML=`<div>${p.heard} <b></b></div><div>${p.ok}</div><div class="row"><button class="btn main" id="hy">${p.yes}</button><button class="btn no" id="hn">${p.no}</button></div>`;
+  $("heard").querySelector("b").textContent=pending;
+  $("hy").onclick=()=>commit(pending);$("hn").onclick=()=>{pending=null;render();say(p.q[SLOTS[S.step]])};}
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Speech recognition needs Chrome or Edge. Please type your answer.");return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang=L[lang].sr;rec.interimResults=false;
+ $("mic").classList.add("rec");
+ rec.onresult=e=>{pending=e.results[0][0].transcript;render()};
+ rec.onerror=e=>{const m={"not-allowed":"Microphone blocked. Click the lock icon in the address bar, allow Microphone, and reload. If you opened this file by double-click, run it from localhost instead (see steps below).",
+  "service-not-allowed":"Microphone blocked. Run this page from localhost instead of opening the file directly.",
+  "no-speech":"No speech heard. Tap and speak right away.","audio-capture":"No microphone found.",
+  "network":"Chrome speech needs an internet connection.","language-not-supported":"This language is not supported by this browser."};
+  $("micmsg").textContent=m[e.error]||("Speech error: "+e.error);};
+ rec.onend=()=>{rec=null;$("mic").classList.remove("rec")};
+ $("micmsg").textContent="";
+ try{rec.start()}catch(err){rec=null;$("mic").classList.remove("rec");$("micmsg").textContent="Could not start: "+err.message}}
+
+function commit(text){
+ const slot=SLOTS[S.step],d=S.data;d.transcript.push({q:L[lang].q[slot],a:text,lang});
+ const found=scan(text);found.forEach(k=>{if(!d.keys.includes(k))d.keys.push(k)});
+ const none=NONE.test(text);
+ if(slot==="age"){const m=text.match(/\d+/);d.age=m?+m[0]:null}
+ if(slot==="complaint")d.complaint=text;
+ if(slot==="duration")d.duration=parseDuration(text);
+ if(slot==="severity")d.severity=parseSeverity(text);
+ if(slot==="associated")d.associated=none?"none":text;
+ if(slot==="conditions")d.conditions=none?"none":text;
+ if(slot==="allergies")d.allergies=none?"none":text;
+ const [lv,why]=triage(d);d.level=lv;d.reason=why;
+ S.step++;pending=null;
+ const done=S.step>=SLOTS.length;
+ /* emergency keyword detector: alert staff immediately, even mid-intake */
+ if(lv==="EMERGENCY"){$("alert").textContent=L[lang].alert;$("alert").classList.remove("hide")}
+ if(lv==="EMERGENCY"||done) upsert({id:S.id,t:S.t,partial:!done,...d});
+ render();
+ if(!done)say(L[lang].q[SLOTS[S.step]]);else say(L[lang].done);
+}
+
+$("mic").onclick=listen;
+$("vtest").onclick=()=>say(L[lang].q.complaint);
+$("send").onclick=()=>{const v=$("txt").value.trim();if(!v||S.step<0)return;$("txt").value="";pending=v;render()};
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click()});
+
+/* demo patients: feed scripted answers */
+async function demo(l,answers){if(demoOn)return;demoOn=true;lang=l;renderLangs();newSession();S.step=0;render();
+ for(const a of answers){await new Promise(r=>setTimeout(r,650));commit(a)}demoOn=false;}
+$("d1").onclick=()=>demo("kn",["58","ಎದೆ ನೋವು","ಬೆಳಿಗ್ಗೆಯಿಂದ","ತುಂಬಾ ಜಾಸ್ತಿ","ಬೆವರು ಬರ್ತಿದೆ, ನೋವು ಎಡ ಕೈಗೆ ಹರಡುತ್ತಿದೆ","ಸಕ್ಕರೆ ಕಾಯಿಲೆ ಇದೆ","ಇಲ್ಲ"]);
+$("d2").onclick=()=>demo("en",["30","cold and cough","2 days","mild","no","no","no"]);
+$("d3").onclick=()=>demo("hi",["3","बुखार","2 दिन","मध्यम","खांसी","नहीं","नहीं"]);
+
+/* ---------- Doctor dashboard ---------- */
+let selId=null;const ORD={EMERGENCY:0,URGENT:1,ROUTINE:2};
+function lvl(p){return p.override||p.level}
+function summary(p){
+ const f=p.keys.filter(k=>!["diabetes","hypertension","left_arm"].includes(k)).map(k=>LABEL[k]);
+ const c=p.keys.filter(k=>["diabetes","hypertension"].includes(k)).map(k=>LABEL[k]);
+ const parts=[(p.age?p.age+"y":"age ?"),f.join(", ")||"complaint unclear",p.duration||"",
+  p.keys.includes("left_arm")?"radiating to left arm":"",c.join(", ")].filter(Boolean);
+ return parts.join(", ");}
+function renderQueue(){
+ const a=load().sort((x,y)=>ORD[lvl(x)]-ORD[lvl(y)]||x.t-y.t),q=$("queue");q.innerHTML="";
+ if(!a.length){q.innerHTML='<p class="meta">No patients yet. Run a demo patient on the kiosk tab.</p>'}
+ a.forEach(p=>{const b=document.createElement("button");b.className="item "+lvl(p)+(p.id===selId?" sel":"");
+  b.innerHTML=`<span class="tag ${lvl(p)}">${lvl(p)}</span><span></span>`;
+  b.lastChild.textContent=summary(p)+(p.partial?" (intake in progress)":"");
+  b.onclick=()=>{selId=p.id;renderQueue();renderDetail()};q.appendChild(b)});
+}
+function renderDetail(){
+ const p=load().find(x=>x.id===selId),d=$("detail");if(!p){d.innerHTML='<p class="meta">Select a patient to see the one-page summary.</p>';return}
+ d.innerHTML=`<span class="tag ${lvl(p)}">${lvl(p)}</span>
+ <div class="sum"></div><div class="meta"></div>
+ <div class="kv"><b>Severity</b><span id="s"></span></div>
+ <div class="kv"><b>Other symptoms</b><span id="o"></span></div>
+ <div class="kv"><b>Conditions</b><span id="c"></span></div>
+ <div class="kv"><b>Allergies</b><span id="al"></span></div>
+ <div class="kv"><b>Override</b><select id="ov"><option value="">Keep system priority</option><option>EMERGENCY</option><option>URGENT</option><option>ROUTINE</option></select></div>
+ <h3>Original transcript</h3><div id="tr" class="meta"></div>`;
+ d.querySelector(".sum").textContent=summary(p);
+ d.querySelector(".meta").textContent="System reason: "+p.reason;
+ $("s").textContent=p.severity||"-";$("o").textContent=p.associated||"-";$("c").textContent=p.conditions||"-";$("al").textContent=p.allergies||"-";
+ $("ov").value=p.override||"";
+ $("ov").onchange=e=>{const a=load(),x=a.find(y=>y.id===p.id);x.override=e.target.value||null;store(a);renderQueue();renderDetail()};
+ $("tr").innerHTML=p.transcript.map(t=>`<div><b>${esc(t.q)}</b><br>${esc(t.a)}</div>`).join("<br>");
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+$("clear").onclick=()=>{store([]);selId=null;renderQueue();renderDetail()};
+
+/* ---------- Tabs ---------- */
+function tab(d){$("vP").classList.toggle("hide",d);$("vD").classList.toggle("hide",!d);
+ $("tP").classList.toggle("on",!d);$("tD").classList.toggle("on",d);if(d){renderQueue();renderDetail()}}
+$("tP").onclick=()=>tab(false);$("tD").onclick=()=>tab(true);
+setInterval(()=>{if(!$("vD").classList.contains("hide")){renderQueue();if(selId)renderDetail()}},3000);
+
+renderLangs();newSession();
+</script>
+</body>
+</html>
